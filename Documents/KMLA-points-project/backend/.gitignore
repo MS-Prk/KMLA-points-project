@@ -1,0 +1,3 @@
+# Firebase Admin SDK 키 숨기기
+*.json
+.env
