@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}설정 | KMLA Points{% endblock %}
+{% block heading %}시스템 설정{% endblock %}
+{% block content %}
+<section class="panel">
+  <header class="panel__header">
+    <h2>위험 수준 임계값</h2>
+  </header>
+  <form method="post" class="form form--panel">
+    <label class="form__label" for="threshold_high">High 기준 (이하)</label>
+    <input class="form__input" type="number" id="threshold_high" name="threshold_high" value="-10" />
+    <label class="form__label" for="threshold_medium">Medium 기준 (이하)</label>
+    <input class="form__input" type="number" id="threshold_medium" name="threshold_medium" value="-5" />
+    <button class="btn btn--primary" type="submit">저장</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}대시보드 | KMLA Points{% endblock %}
+{% block heading %}대시보드{% endblock %}
+{% block content %}
+<div class="grid grid--cards">
+  {% if summary %}
+  <article class="card">
+    <h2>현재 누계</h2>
+    <p class="card__metric">{{ summary.net }}</p>
+    <p class="card__meta">상점 {{ summary.total_positive }} / 벌점 {{ summary.total_negative }}</p>
+  </article>
+  {% endif %}
+  <article class="card">
+    <h2>위험 수준</h2>
+    {% if summary %}
+    {% set thresholds = settings.risk_thresholds %}
+    {% if summary.net <= thresholds.high %}
+    <p class="chip chip--danger">High</p>
+    {% elif summary.net <= thresholds.medium %}
+    <p class="chip chip--warning">Medium</p>
+    {% else %}
+    <p class="chip chip--success">Low</p>
+    {% endif %}
+    {% else %}
+    <p class="chip chip--info">N/A</p>
+    {% endif %}
+  </article>
+  {% if advisor_view %}
+  <article class="card">
+    <h2>학급 평균</h2>
+    <p class="card__metric">{{ advisor_view.totals.net }}</p>
+    <p class="card__meta">학생 {{ advisor_view.students|length }}명</p>
+  </article>
+  {% endif %}
+</div>
+
+{% if advisor_view %}
+<section class="panel">
+  <header class="panel__header">
+    <h2>담임 학급 현황</h2>
+    <a class="btn btn--ghost" href="#">PDF 내보내기</a>
+  </header>
+  <div class="panel__content">
+    <canvas id="classDistributionChart" aria-label="학급 분포 차트" role="img"></canvas>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>학생명</th>
+          <th>학생 번호</th>
+          <th>누계</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for student in advisor_view.students %}
+        <tr>
+          <td>{{ student.name }}</td>
+          <td>{{ student.student_id }}</td>
+          <td>{{ student.net }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<script>
+  window.dashboardData = window.dashboardData || {};
+  window.dashboardData.classDistribution = {{ advisor_view.distribution | tojson }};
+</script>
+{% endif %}
+
+{% if summary %}
+<section class="panel">
+  <header class="panel__header">
+    <h2>실시간 업데이트</h2>
+    <button class="btn btn--ghost" data-action="refresh">새로 고침</button>
+  </header>
+  <div class="panel__content panel__content--two-col">
+    <div>
+      <canvas id="monthlyTrendChart" aria-label="월별 추세" role="img"></canvas>
+    </div>
+    <div>
+      <canvas id="meritVsDemeritChart" aria-label="상/벌점 비교" role="img"></canvas>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

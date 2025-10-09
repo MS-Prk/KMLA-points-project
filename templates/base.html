@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}상/벌점 통합 관리 시스템{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5.0.9/400.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar__brand">KMLA Points</div>
+        <nav class="sidebar__nav" aria-label="주요 메뉴">
+          <a href="{{ url_for('dashboard.index') }}" class="sidebar__link">메인 페이지<br /><span>Main</span></a>
+          {% if current_user.is_authenticated and current_user.role == 'student' %}
+          <a href="{{ url_for('dashboard.calendar_view') }}" class="sidebar__link">달력<br /><span>Calendar</span></a>
+          <a href="{{ url_for('dashboard.analytics_view') }}" class="sidebar__link">시각화<br /><span>Analytics</span></a>
+          {% endif %}
+          <a href="{{ url_for('dashboard.table_view') }}" class="sidebar__link">기록<br /><span>Records</span></a>
+          {% if current_user.is_authenticated and current_user.role in ['admin','admin_discipline','admin_merit'] %}
+          <a href="{{ url_for('admin.uploads') }}" class="sidebar__link">업로드<br /><span>Uploads</span></a>
+          <a href="{{ url_for('admin.settings') }}" class="sidebar__link">설정<br /><span>Settings</span></a>
+          {% endif %}
+        </nav>
+        {% if current_user.is_authenticated %}
+        <div class="sidebar__footer">
+          <div class="lang-toggle">
+            <button data-lang="ko" class="lang-toggle__btn active">한국어</button>
+            <button data-lang="en" class="lang-toggle__btn">English</button>
+          </div>
+          <a class="sidebar__logout" href="{{ url_for('auth.logout') }}">Log Out</a>
+        </div>
+        {% endif %}
+      </aside>
+      <main class="main" id="main-content">
+        <header class="main__header">
+          <div>
+            <h1 class="main__title">{% block heading %}{% endblock %}</h1>
+            {% if current_user.is_authenticated %}
+            <p class="main__subtitle">{{ current_user.name }}님 환영합니다.</p>
+            {% endif %}
+          </div>
+          <div class="header-actions">
+            <a class="btn btn--outline" href="{{ url_for('auth.change_password') }}">비밀번호 변경</a>
+          </div>
+        </header>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}
+          <div class="flash flash--{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        <section class="main__content">
+          {% block content %}{% endblock %}
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
