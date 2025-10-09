@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}달력 보기 | KMLA Points{% endblock %}
+{% block heading %}달력 보기{% endblock %}
+{% block content %}
+<section class="panel">
+  <header class="panel__header">
+    <h2>{{ month.year }}년 {{ month.month }}월 상/벌점 일정</h2>
+  </header>
+  <div class="calendar">
+    {% for day in calendar_days %}
+    <div class="calendar__cell">
+      <div class="calendar__date">{{ day.date.day }}</div>
+      {% if day.events %}
+      <ul class="calendar__events">
+        {% for event in day.events %}
+        <li class="calendar__event calendar__event--{{ 'merit' if event.points>0 else 'demerit' }}">
+          <span>{{ event.category }}</span>
+          <span>{{ event.points }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="calendar__empty">기록 없음</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

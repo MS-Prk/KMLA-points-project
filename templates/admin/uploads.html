@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}업로드 센터 | KMLA Points{% endblock %}
+{% block heading %}업로드 센터{% endblock %}
+{% block content %}
+<section class="panel">
+  <header class="panel__header">
+    <h2>파일 업로드</h2>
+    <div class="panel__actions">
+      <a class="btn btn--ghost" href="{{ url_for('admin.download_template', filename='discipline_template.csv') }}">벌점 템플릿</a>
+      <a class="btn btn--ghost" href="{{ url_for('admin.download_template', filename='merit_template.csv') }}">상점 템플릿</a>
+    </div>
+  </header>
+  <form method="post" enctype="multipart/form-data" class="form form--inline">
+    <label class="form__label" for="event_type">유형</label>
+    <select class="form__input" id="event_type" name="event_type">
+      <option value="MERIT">상점</option>
+      <option value="DEMERIT">벌점</option>
+    </select>
+    <input class="form__input" type="file" name="file" accept=".csv,.xlsx" required />
+    <button class="btn btn--primary" type="submit">업로드</button>
+  </form>
+</section>
+
+<section class="panel">
+  <header class="panel__header">
+    <h2>업로드 기록</h2>
+  </header>
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>날짜</th>
+          <th>파일명</th>
+          <th>처리 행</th>
+          <th>오류</th>
+          <th>상태</th>
+          <th>보고서</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for upload in uploads %}
+        <tr>
+          <td>{{ upload.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ upload.file_name }}</td>
+          <td>{{ upload.rows_processed }}</td>
+          <td>{{ upload.rows_error }}</td>
+          <td>{{ upload.status }}</td>
+          <td>
+            {% if upload.rows_error %}
+            <a href="{{ url_for('admin.upload_errors', upload_id=upload.id) }}">오류 보기</a>
+            {% else %} - {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
