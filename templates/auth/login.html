@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>로그인 | KMLA Points</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+  </head>
+  <body class="auth-page">
+    <div class="auth-card">
+      <h1>로그인</h1>
+      <p class="auth-subtitle">아이디와 비밀번호를 입력해주세요.</p>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+        <div class="flash flash--{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+      <form method="post" class="form">
+        <label class="form__label" for="login_id">아이디</label>
+        <input class="form__input" id="login_id" name="login_id" required />
+        <label class="form__label" for="password">비밀번호</label>
+        <input class="form__input" type="password" id="password" name="password" required />
+        <button class="btn btn--primary" type="submit">로그인하기</button>
+      </form>
+    </div>
+  </body>
+</html>

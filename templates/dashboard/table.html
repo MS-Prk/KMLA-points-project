@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}기록 보기 | KMLA Points{% endblock %}
+{% block heading %}상세 기록{% endblock %}
+{% block content %}
+<section class="panel">
+  <header class="panel__header">
+    <h2>상세 내역</h2>
+    <div class="panel__actions">
+      <input class="form__input" id="searchInput" placeholder="검색" aria-label="검색" />
+      <a class="btn btn--ghost" href="{{ url_for('api.export_events') }}">CSV 내보내기</a>
+    </div>
+  </header>
+  <div class="table-wrapper">
+    <table class="table" id="eventsTable">
+      <thead>
+        <tr>
+          <th>날짜</th>
+          <th>종류</th>
+          <th>카테고리</th>
+          <th>세부</th>
+          <th>점수</th>
+          <th>사유</th>
+          <th>발급자</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for event in events %}
+        <tr>
+          <td>{{ event.date }}</td>
+          <td>{{ '상점' if event.points > 0 else '벌점' }}</td>
+          <td>{{ event.category }}</td>
+          <td>{{ event.subcategory }}</td>
+          <td class="points points--{{ 'positive' if event.points>0 else 'negative' }}">{{ event.points }}</td>
+          <td>{{ event.reason }}</td>
+          <td>{{ event.issuer }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

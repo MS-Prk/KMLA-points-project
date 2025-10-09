@@ -1,16 +1,63 @@
-import bcrypt
-from firebase.firebase_admin_init import db
+from __future__ import annotations
 
-def get_user_by_id(user_id):
-    user_doc = db.collection('users').document(user_id).get()
-    return user_doc.to_dict() if user_doc.exists else None
+import secrets
+from typing import Iterable
 
-def verify_password(plain_pw, hashed_pw):
-    return bcrypt.checkpw(plain_pw.encode('utf-8'), hashed_pw.encode('utf-8'))
+from flask import current_app
+from werkzeug.security import check_password_hash, generate_password_hash
 
-def update_password(user_id, new_pw):
-    hashed_pw = bcrypt.hashpw(new_pw.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-    db.collection('users').document(user_id).update({
-        "passwordHash": hashed_pw,
-        "isFirstLogin": False
-    })
+from database import db
+from models import AuditLog, Setting, User
+
+
+def hash_password(password: str) -> str:
+    method = current_app.config.get("PASSWORD_SCHEME", "pbkdf2:sha256")
+    return generate_password_hash(password, method=method, salt_length=16)
+
+
+def verify_password(password: str, hashed: str) -> bool:
+    return check_password_hash(hashed, password)
+
+
+def create_user(**kwargs) -> User:
+    password = kwargs.pop("password", None)
+    if password is None:
+        password = secrets.token_urlsafe(8)
+    user = User(**kwargs)
+    user.password_hash = hash_password(password)
+    db.session.add(user)
+    return user
+
+
+def bulk_create_users(users: Iterable[dict]) -> list[User]:
+    created: list[User] = []
+    for row in users:
+        created.append(create_user(**row))
+    db.session.commit()
+    return created
+
+
+def update_password(user: User, new_password: str, actor: User | None = None) -> None:
+    user.password_hash = hash_password(new_password)
+    user.is_first_login = False
+    db.session.add(user)
+    db.session.commit()
+
+    if actor:
+        db.session.add(
+            AuditLog(
+                actor_id=actor.id,
+                action="password_change",
+                details=f"Changed password for {user.login_id}",
+            )
+        )
+        db.session.commit()
+
+
+def get_risk_thresholds() -> dict:
+    setting = Setting.query.filter_by(key="risk_thresholds").first()
+    if not setting:
+        return {"high": -10, "medium": -5}
+    import json
+
+    return json.loads(setting.value)

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}시각화 | KMLA Points{% endblock %}
+{% block heading %}데이터 시각화{% endblock %}
+{% block content %}
+<section class="panel">
+  <header class="panel__header">
+    <h2>월별 추세</h2>
+    <button class="btn btn--ghost" data-export="monthly">PNG 저장</button>
+  </header>
+  <div class="panel__content">
+    <canvas id="monthlyTrendDetail" aria-label="월별 추세 그래프" role="img"></canvas>
+  </div>
+</section>
+
+<section class="panel panel--grid">
+  <article class="panel__item">
+    <header class="panel__header">
+      <h3>요일별 벌점 TOP 카테고리</h3>
+    </header>
+    <canvas id="weekdayChart" aria-label="요일별 벌점" role="img"></canvas>
+  </article>
+  <article class="panel__item">
+    <header class="panel__header">
+      <h3>상점 분포</h3>
+    </header>
+    <canvas id="meritPie" aria-label="상점 분포" role="img"></canvas>
+  </article>
+  <article class="panel__item">
+    <header class="panel__header">
+      <h3>벌점 분포</h3>
+    </header>
+    <canvas id="demeritPie" aria-label="벌점 분포" role="img"></canvas>
+  </article>
+</section>
+
+<script>
+  window.dashboardData = window.dashboardData || {};
+  window.dashboardData.monthly = {{ monthly | tojson }};
+  window.dashboardData.weekday = {{ weekday | tojson }};
+  window.dashboardData.merits = {{ merits | tojson }};
+  window.dashboardData.demerits = {{ demerits | tojson }};
+</script>
+{% endblock %}
